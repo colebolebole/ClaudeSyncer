@@ -34,8 +34,8 @@ Instead of relying on background polling tasks, this tool merges all existing `l
 
 ## Installation & Setup
 
-1. **Clone or download** `Sync-Claude-Sessions.bat` from this repository.
-2. **Configure your paths:** Open `Sync-Claude-Sessions.bat` in any text editor and update the `$base` and `$master` variables to match your local machine's paths:
+1. **Clone or download** `ClaudeSyncer.bat` from this repository.
+2. **Configure your paths:** Open `ClaudeSyncer.bat` in any text editor and update the `$base` and `$master` variables to match your local machine's paths:
 
 ```powershell
 $base = "$env:LOCALAPPDATA\Claude-Data\<your-package-folder>\claude-code-sessions"
@@ -44,13 +44,13 @@ $master = "$base\<primary-account-uuid>\<primary-org-uuid>"
 
 *(Tip: Check `%LOCALAPPDATA%\Claude-Data\` or `%APPDATA%\Claude\claude-code-sessions` to find your exact folder names.)*
 
-3. **Run the script:** Double-click `Sync-Claude-Sessions.bat`.
+3. **Run the script:** Double-click `ClaudeSyncer.bat`.
 
 ---
 
 ## Usage
 
-* **Initial Setup:** Double-click `Sync-Claude-Sessions.bat`. It will close Claude Desktop, create a timestamped backup on your Desktop, merge all existing session files, and link your folders.
+* **Initial Setup:** Double-click `ClaudeSyncer.bat`. It will close Claude Desktop, create a timestamped backup on your Desktop, merge all existing session files, and link your folders.
 * **Adding a New Account/Org:** Sign into the new account in Claude Desktop, open the **Code** tab once to initialize its folder, and double-click `Sync-Claude-Sessions.bat` again to link it into your shared pool.
 * **Post-Update Repair:** If a Claude Desktop update ever overwrites a junction with a standard folder, re-run the `.bat` file to re-merge and re-link.
 
