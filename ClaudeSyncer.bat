@@ -63,9 +63,38 @@ function Read-Json([string]$path) {
     return $Json.DeserializeObject($t)
 }
 
+# Values that came through a PowerShell pipeline are wrapped in PSObject,
+# which JavaScriptSerializer cannot handle; unwrap them at every level.
+function ConvertTo-Plain($v) {
+    if ($null -eq $v) { return $null }
+    if ($v -is [System.Management.Automation.PSObject]) { $v = $v.PSObject.BaseObject }
+    # Function results come back wrapped again, so unwrap each one where it is stored.
+    if ($v -is [System.Collections.IDictionary]) {
+        $d = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+        foreach ($k in @($v.Keys)) {
+            $x = ConvertTo-Plain $v[$k]
+            if ($null -ne $x) { $x = $x.PSObject.BaseObject }
+            $d[[string]$k] = $x
+        }
+        return ,$d
+    }
+    if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) {
+        $list = New-Object 'System.Collections.Generic.List[object]'
+        foreach ($i in $v) {
+            $x = ConvertTo-Plain $i
+            if ($null -ne $x) { $x = $x.PSObject.BaseObject }
+            $list.Add($x)
+        }
+        return ,$list.ToArray()
+    }
+    return $v
+}
+
 function Write-Json([string]$path, $obj) {
     $tmp = "$path.cs-tmp"
-    [IO.File]::WriteAllText($tmp, $Json.Serialize($obj), $Utf8)
+    $plain = ConvertTo-Plain $obj
+    if ($null -ne $plain) { $plain = $plain.PSObject.BaseObject }
+    [IO.File]::WriteAllText($tmp, $Json.Serialize($plain), $Utf8)
     Move-Item -LiteralPath $tmp -Destination $path -Force
 }
 
